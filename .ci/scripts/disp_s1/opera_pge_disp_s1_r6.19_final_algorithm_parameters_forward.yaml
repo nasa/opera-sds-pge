@@ -15,12 +15,12 @@ phase_linking:
   #   Type: integer | null.
   output_reference_idx: 0
   half_window:
-    # Half window size (in pixels) for x direction.
-    #   Type: integer.
-    x: 16
     # Half window size (in pixels) for y direction.
     #   Type: integer.
     y: 8
+    # Half window size (in pixels) for x direction.
+    #   Type: integer.
+    x: 16
   # Use EVD on the coherence instead of using the EMI algorithm.
   #   Type: boolean.
   use_evd: false
@@ -353,12 +353,12 @@ timeseries_options:
   num_parallel_blocks: 4
 output_options:
   strides:
-    # Decimation factor (stride) in the x/column direction.
-    #   Type: integer.
-    x: 6
     # Decimation factor (stride) in the y/row direction.
     #   Type: integer.
     y: 3
+    # Decimation factor (stride) in the x/column direction.
+    #   Type: integer.
+    x: 6
   # EPSG code of desired output products (for geocoded SLCs only). If None, uses the most
   #   common projection of the input data.
   #   Type: integer | null.
@@ -367,13 +367,13 @@ output_options:
   #   `bbox=[-150.2,65.0,-150.1,65.5]`.
   #   Type: array | null.
   bounds:
+  # EPSG code for the `bounds` or `bounds_wkt` coordinates, if specified.
+  #   Type: integer | null.
+  bounds_epsg: 4326
   # Area of interest as a simple Polygon in well-known-text (WKT) format. Can pass a string,
   #   or a `.wkt` filename containing the Polygon text.
   #   Type: string | null.
   bounds_wkt:
-  # EPSG code for the `bounds` or `bounds_wkt` coordinates, if specified.
-  #   Type: integer | null.
-  bounds_epsg: 4326
   # Options for `create_dataset` with h5py.
   #   Type: object.
   hdf5_creation_options:
