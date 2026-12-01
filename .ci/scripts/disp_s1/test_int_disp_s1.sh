@@ -142,9 +142,9 @@ done
 echo "Testing DISP-S1 Static Layers Workflow"
 
 SAMPLE_TIME=1
-INPUT_DATA="disp_s1_static_r6.19_final_expected_input.zip"
-EXPECTED_DATA="disp_s1_static_r6.19_final_expected_output.zip"
-RUNCONFIG="opera_pge_disp_s1_static_r6.19_final_runconfig.yaml"
+INPUT_DATA="disp_s1_static_r6.18_final_expected_input.zip"
+EXPECTED_DATA="disp_s1_static_r6.18_final_expected_output.zip"
+RUNCONFIG="opera_pge_disp_s1_static_r6.18_final_runconfig.yaml"
 
 test_int_setup_test_data
 
@@ -188,7 +188,7 @@ docker run --rm -u $UID:"$(id -g)" --name $container_name \
            -v ${output_dir}:/home/mamba/output_dir \
            -v ${scratch_dir}:/home/mamba/scratch_dir \
            -v ${expected_data_dir}:/home/mamba/expected_output_dir \
-           ${PGE_IMAGE}:"${PGE_TAG}" --file /home/mamba/runconfig/opera_pge_disp_s1_static_r6.19_final_runconfig.yaml
+           ${PGE_IMAGE}:"${PGE_TAG}" --file /home/mamba/runconfig/opera_pge_disp_s1_static_r6.18_final_runconfig.yaml
 
 docker_exit_status=$?
 
