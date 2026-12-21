@@ -424,7 +424,7 @@ class DispNIExecutor(DispNIPreProcessorMixin, DispNIPostProcessorMixin, PgeExecu
     LEVEL = "L3"
     """Processing Level for DISP-NI Products"""
 
-    SAS_VERSION = "0.3.1"  # Interface release https://github.com/opera-adt/disp-nisar/releases/tag/v0.3.1
+    SAS_VERSION = "0.4.0"  # Interface release https://github.com/opera-adt/disp-nisar/releases/tag/v0.4.0
     """Version of the SAS wrapped by this PGE, should be updated as needed"""
 
     PGE_VERSION = "6.0.0-rc.1.1"
