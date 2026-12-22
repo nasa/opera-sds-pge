@@ -24,7 +24,7 @@ RunConfig:
 
       ProductPathGroup:
         OutputProductPath: /home/mamba/output_dir
-        ScratchPath: /home/mamba/scratch_dir
+        ScratchPath: /home/mamba/scratch_dir/scratch
 
       PrimaryExecutable:
         ProductIdentifier: DISP_N1
@@ -124,7 +124,7 @@ RunConfig:
         product_path: /home/mamba/output_dir
         # Path to the scratch directory.
         #   Type: string.
-        scratch_path: /home/mamba/scratch_dir
+        scratch_path: /home/mamba/scratch_dir/scratch  # One level in from scratch mount point so freqB scratch dir is also in mount
         # Path to the SAS output directory.
         #   Type: string.
         sas_output_path: /home/mamba/output_dir
