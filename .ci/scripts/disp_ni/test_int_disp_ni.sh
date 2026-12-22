@@ -30,7 +30,7 @@ SAMPLE_TIME=15
 [ -z "${PGE_TAG}" ] && PGE_TAG="${USER}-dev"
 [ -z "${INPUT_DATA}" ] && INPUT_DATA="disp_ni_gamma_0.3.1_expected_input.zip"
 [ -z "${EXPECTED_DATA}" ] && EXPECTED_DATA="disp_ni_gamma_0.3.1_expected_output.zip"
-[ -z "${RUNCONFIG}" ] && RUNCONFIG="opera_pge_disp_ni_r3.1_gamma_runconfig_forward_optionA.yaml"
+[ -z "${RUNCONFIG}" ] && RUNCONFIG="opera_pge_disp_ni_r4_calval_runconfig_forward_optionA.yaml"
 [ -z "${TMP_ROOT}" ] && TMP_ROOT="$DEFAULT_TMP_ROOT"
 
 # Create the test output directory in the work space
@@ -88,19 +88,19 @@ do
     mkdir -p --mode=777 "$scratch_dir"
 
     # Copy the RunConfig
-    runconfig="opera_pge_disp_ni_r3.1_gamma_runconfig_${mode}_option${ionosphere_mode}.yaml"
+    runconfig="opera_pge_disp_ni_r4_calval_runconfig_${mode}_option${ionosphere_mode}.yaml"
     local_runconfig="${SCRIPT_DIR}/${runconfig}"
     echo "Copying runconfig file $local_runconfig to $runconfig_dir"
     cp ${local_runconfig} ${runconfig_dir}
 
     # Copy the Algorithm Parameters RunConfigs
-    algo_runconfig="opera_pge_disp_ni_r3.1_gamma_algorithm_parameters_${mode}.yaml"
+    algo_runconfig="opera_pge_disp_ni_r4_calval_algorithm_parameters_${mode}.yaml"
     local_algo_runconfig="${SCRIPT_DIR}/${algo_runconfig}"
     echo "Copying runconfig file $local_algo_runconfig to $runconfig_dir"
     cp ${local_algo_runconfig} ${runconfig_dir}
 
     # Copy the Iono Algorithm Parameters RunConfigs
-    iono_algo_runconfig="opera_pge_disp_ni_r3.1_gamma_algorithm_parameters_ionosphere_${mode}.yaml"
+    iono_algo_runconfig="opera_pge_disp_ni_r4_calval_algorithm_parameters_ionosphere_${mode}.yaml"
     local_iono_algo_runconfig="${SCRIPT_DIR}/${iono_algo_runconfig}"
     echo "Copying runconfig file $local_iono_algo_runconfig to $runconfig_dir"
     cp ${local_iono_algo_runconfig} ${runconfig_dir}
@@ -118,7 +118,7 @@ do
                -v ${output_dir}:/home/mamba/output_dir \
                -v ${scratch_dir}:/home/mamba/scratch_dir \
                -v ${expected_data_dir}/${mode}_option${ionosphere_mode}:/home/mamba/expected_output_dir \
-               ${PGE_IMAGE}:"${PGE_TAG}" --file /home/mamba/runconfig/opera_pge_disp_ni_r3.1_gamma_runconfig_${mode}_option${ionosphere_mode}.yaml
+               ${PGE_IMAGE}:"${PGE_TAG}" --file /home/mamba/runconfig/opera_pge_disp_ni_r4_calval_runconfig_${mode}_option${ionosphere_mode}.yaml
 
     docker_exit_status=$?
 

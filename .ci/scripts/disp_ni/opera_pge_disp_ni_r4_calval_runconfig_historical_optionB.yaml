@@ -1,5 +1,5 @@
 RunConfig:
-  Name: OPERA-DISP-NI-PGE-INT-TEST-FWD-IONO-ESTIMATE-CONFIG
+  Name: OPERA-DISP-NI-PGE-INT-TEST-HIST-IONO-ESTIMATE-CONFIG
 
   Groups:
     PGE:
@@ -82,10 +82,10 @@ RunConfig:
       dynamic_ancillary_file_group:
         # REQUIRED: Path to file containing SAS algorithm parameters.
         #   Type: string.
-        algorithm_parameters_file: /home/mamba/runconfig/opera_pge_disp_ni_r3.1_gamma_algorithm_parameters_forward.yaml
+        algorithm_parameters_file: /home/mamba/runconfig/opera_pge_disp_ni_r4_calval_algorithm_parameters_historical.yaml
         # REQUIRED: Path to file containing SAS algorithm parameters for ionosphere from FreqA/B.
         #   Type: string.
-        ionosphere_algorithm_parameters_file: /home/mamba/runconfig/opera_pge_disp_ni_r3.1_gamma_algorithm_parameters_ionosphere_forward.yaml
+        ionosphere_algorithm_parameters_file: /home/mamba/runconfig/opera_pge_disp_ni_r4_calval_algorithm_parameters_ionosphere_historical.yaml
         # Paths to the GSLC static_layer files (1 per burst) with line-of-sight unit vectors. If
         #   none provided, corrections using GSLC static_layer are skipped.
         #   Type: array.
@@ -117,7 +117,7 @@ RunConfig:
       primary_executable:
         # Product type of the PGE.
         #   Type: string.
-        product_type: DISP_NISAR_FORWARD
+        product_type: DISP_NISAR_HISTORICAL
       product_path_group:
         # REQUIRED: Directory where PGE will place results.
         #   Type: string.
@@ -154,4 +154,4 @@ RunConfig:
           - 1024
       # Path to the output log file in addition to logging to stderr.
       #   Type: string | null.
-      log_file: /home/mamba/output_dir/log_sas_forward_optionB.log
+      log_file: /home/mamba/output_dir/log_sas_historical_optionB.log
