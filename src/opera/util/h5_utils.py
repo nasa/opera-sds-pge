@@ -1063,15 +1063,13 @@ def create_test_disp_ni_metadata_product(
         product_bounding_box_dset = identification_grp.create_dataset("product_bounding_box", data=np.bytes_(
             "337260.0,3785100.0,424920.0,3889440.0"))
 
-        # TODO: The commented out datasets in this function are for fields defined in the spec but not present in
-        #  current SAS outputs
-        # instrument_name_dset = identification_grp.create_dataset("instrument_name", data=np.bytes_("C-SAR"))
-        # look_direction_dset = identification_grp.create_dataset("look_direction", data=np.bytes_("Right"))
-        # track_number_dset = identification_grp.create_dataset("track_number", data=27, dtype='int64')
-        # orbit_pass_direction_dset = identification_grp.create_dataset("orbit_pass_direction",
-        #                                                               data=np.bytes_("Descending"))
-        # relative_orbit_number_dset = identification_grp.create_dataset("relative_orbit_number", data=15324,
-        #                                                                    dtype="int64")
+        instrument_name_dset = identification_grp.create_dataset("instrument_name", data=np.bytes_("C-SAR"))
+        look_direction_dset = identification_grp.create_dataset("look_direction", data=np.bytes_("Right"))
+        track_number_dset = identification_grp.create_dataset("track_number", data=27, dtype='int64')
+        orbit_pass_direction_dset = identification_grp.create_dataset("orbit_pass_direction",
+                                                                      data=np.bytes_("Descending"))
+        relative_orbit_number_dset = identification_grp.create_dataset("relative_orbit_number", data=15324,
+                                                                           dtype="int64")
 
         acquisition_mode_dset = identification_grp.create_dataset("acquisition_mode", data=np.bytes_("IW"))
         ceos_analysis_ready_data_product_type_dset = identification_grp.create_dataset(
@@ -1153,6 +1151,10 @@ def create_test_disp_ni_metadata_product(
                                                                    data=np.bytes_(dolphin_workflow_config_contents))
         algorithm_theoretical_basis_document_id_dset = metadata_grp.create_dataset(
             "algorithm_theoretical_basis_document_id", data=np.bytes_("JPL D-108765"))
+        algorithm_theoretical_basis_document_doi_dset = metadata_grp.create_dataset(
+            "algorithm_theoretical_basis_document_doi", data=np.bytes_("TBD"))
+        product_landing_page_doi_dset = metadata_grp.create_dataset(
+            "product_landing_page_doi", data=np.bytes_("TBD"))
         ceos_product_measurement_projection_dset = metadata_grp.create_dataset(
             "ceos_product_measurement_projection", data=np.bytes_("line of sight"))
         ceos_atmospheric_phase_correction_dset = metadata_grp.create_dataset("ceos_atmospheric_phase_correction",
@@ -1209,23 +1211,14 @@ def create_test_disp_ni_metadata_product(
                                                                                data=np.bytes_("pixel_center"))
         product_specification_document_id_dset = metadata_grp.create_dataset("product_specification_document_id",
                                                                              data=np.bytes_("JPL D-108772"))
-
-        # product_pixel_coordinate_convention_dset = metadata_grp.create_dataset(
-        #     "product_pixel_coordinate_convention", data=np.bytes_("center"))
-        # product_landing_page_doi_dset = metadata_grp.create_dataset(
-        #     "product_landing_page_doi",
-        #     data=np.bytes_("https://doi.org/10.5067/SNWG/OPL3DISPS1-V1")
-        # )
-        # slant_range_mid_swath_dset = metadata_grp.create_dataset("slant_range_mid_swath", data=875720.2393261964,
-        #                                                          dtype="float64")
-        # source_data_software_COMPASS_version_dset = metadata_grp.create_dataset(
-        #     "source_data_software_COMPASS_version",
-        #     data=np.bytes_("0.5.5")
-        # )
-        # source_data_software_ISCE3_version_dset = metadata_grp.create_dataset("source_data_software_ISCE3_version",
-        #                                                                       data=np.bytes_("0.15.1"))
-        # source_data_software_nisar_reader_version_dset = metadata_grp.create_dataset(
-        #     "source_data_software_nisar_reader_version", data=np.bytes_("0.2.4"))
+        source_data_software_ISCE3_version_dset = metadata_grp.create_dataset("source_data_software_ISCE3_version",
+                                                                              data=np.bytes_("0.15.1"))
+        source_data_software_nisar_reader_version_dset = metadata_grp.create_dataset(
+            "source_data_software_nisar_reader_version", data=np.bytes_("0.2.4"))
+        qfsp_mask_applied_dset = metadata_grp.create_dataset(
+            "qfsp_mask_applied", data=np.uint8(0), dtype="uint8")
+        ionosphere_correction_source_dset = metadata_grp.create_dataset(
+            "ionosphere_correction_source", data=np.bytes_("frequencyA_frequencyB_split_spectrum"))
 
         lsar_id_grp = outfile.create_group('/science/LSAR/identification')
 
