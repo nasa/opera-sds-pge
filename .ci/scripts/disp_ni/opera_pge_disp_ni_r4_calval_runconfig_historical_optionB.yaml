@@ -36,7 +36,7 @@ RunConfig:
         ProgramPath: cp
         ProgramOptions:
           - '-rv'
-          - '/home/mamba/expected_output_dir/'
+          - '/home/mamba/expected_output_dir/*'
           - '/home/mamba/output_dir/'
           - '#'
         ErrorCodeBase: 900000
