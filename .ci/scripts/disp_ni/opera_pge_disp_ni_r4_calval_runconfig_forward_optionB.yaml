@@ -29,16 +29,16 @@ RunConfig:
       PrimaryExecutable:
         ProductIdentifier: DISP_N1
         ProductVersion: "0.4"
-#        ProgramPath: disp-nisar
-#        ProgramOptions:
-#          - run
-        # Simulate a successful SAS execution
-        ProgramPath: cp
+        ProgramPath: disp-nisar
         ProgramOptions:
-          - '-rv'
-          - '/home/mamba/expected_output_dir/*'
-          - '/home/mamba/output_dir/'
-          - '#'
+          - run
+        # Simulate a successful SAS execution (must set ExecuteViaShell to True)
+        # ProgramPath: cp
+        # ProgramOptions:
+        #   - '-rv'
+        #   - '/home/mamba/expected_output_dir/*'
+        #   - '/home/mamba/output_dir/'
+        #   - '#'
         ErrorCodeBase: 900000
         SchemaPath: /home/mamba/opera/pge/disp_ni/schema/disp_ni_sas_schema.yaml
         AlgorithmParametersSchemaPath: /home/mamba/opera/pge/disp_ni/schema/algorithm_parameters_disp_ni_schema.yaml
@@ -52,7 +52,7 @@ RunConfig:
 
       DebugLevelGroup:
         DebugSwitch: False
-        ExecuteViaShell: True
+        ExecuteViaShell: False
     SAS:
       input_file_group:
         # REQUIRED: list of paths to GSLC files.
