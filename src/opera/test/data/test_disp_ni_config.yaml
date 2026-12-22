@@ -107,11 +107,6 @@ RunConfig:
                 # List of paths to GUNW files for ionosphere, SET and static geometry layers.
                 #   Type: array | null.
                 gunw_files:
-                    - disp_ni_pge_test/input_dir/NISAR_L2_PR_GUNW_004_151_A_011_005_4000_SH_20251108T155041_20251108T155058_20251120T155041_20251120T155058_X05010_N_P_J_001.h5
-                    - disp_ni_pge_test/input_dir/NISAR_L2_PR_GUNW_005_151_A_011_006_4000_SH_20251120T155041_20251120T155058_20251202T155042_20251202T155059_X05010_N_P_J_001.h5
-                    - disp_ni_pge_test/input_dir/NISAR_L2_PR_GUNW_006_151_A_011_008_4000_SH_20251202T155042_20251202T155059_20251226T155043_20251226T155100_X05010_N_P_J_001.h5
-                    - disp_ni_pge_test/input_dir/NISAR_L2_PR_GUNW_008_151_A_011_009_4000_SH_20251226T155043_20251226T155100_20260107T155044_20260107T155100_X05010_N_P_J_001.h5
-                    - disp_ni_pge_test/input_dir/NISAR_L2_PR_GUNW_009_151_A_011_010_4000_SH_20260107T155044_20260107T155100_20260119T155044_20260119T155101_X05010_N_P_J_001.h5
                 # List of paths to troposphere weather model files (1 per date). If none provided,
                 #   troposphere corrections are skipped.
                 #   Type: array | null.
@@ -142,7 +137,7 @@ RunConfig:
                 sas_output_path: disp_ni_pge_test/output_dir
                 # Version of the product, in <major>.<minor> format.
                 #   Type: string.
-                product_version: '0.1'
+                product_version: '0.4'
                 # Whether the SAS should output and save the Compressed SLCs in addition to the standard
                 #   product output.
                 #   Type: boolean.
@@ -167,3 +162,10 @@ RunConfig:
             # Path to the output log file in addition to logging to stderr.
             #   Type: string | null.
             log_file: disp_ni_pge_test/output_dir/log_sas.log
+            # Run the numbered input-validation prechecks (error codes 1000-2001) on the input GSLC list
+            #   before processing. Leave this on: they turn a malformed input list into a clear, coded
+            #   failure in seconds, where the same input would otherwise fail deep inside dolphin, or
+            #   not at all. Set false only to force a run whose inputs a precheck rejects. The
+            #   duplicate-date check is always run regardless.
+            #   Type: boolean.
+            run_input_prechecks: true
