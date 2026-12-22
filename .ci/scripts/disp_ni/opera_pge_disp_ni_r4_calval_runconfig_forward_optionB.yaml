@@ -8,12 +8,12 @@ RunConfig:
 
       InputFilesGroup:
         InputFilePaths:
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_004_151_A_011_4005_DHDH_A_20251108T155041_20251108T155058_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_005_151_A_011_4005_DHDH_A_20251120T155041_20251120T155058_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_006_151_A_011_4005_DHDH_A_20251202T155042_20251202T155059_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_008_151_A_011_4005_DHDH_A_20251226T155043_20251226T155100_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_009_151_A_011_4005_DHDH_A_20260107T155044_20260107T155100_X05010_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_010_151_A_011_4005_DHDH_A_20260119T155044_20260119T155101_X05010_N_P_J_001.h5
+          - /home/mamba/input_dir/gslc/compressed_20260312_20251230_20260312.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_016_034_A_019_4005_DHDH_A_20260324T130829_20260324T130904_P05036_P_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_013_034_A_019_4005_DHDH_A_20260216T130828_20260216T130903_P05036_P_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_012_034_A_019_4005_DHDH_A_20260204T130828_20260204T130903_P05036_N_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_011_034_A_019_4005_DHDH_A_20260123T130827_20260123T130902_P05036_P_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_010_034_A_019_4005_DHDH_A_20260111T130827_20260111T130902_P05036_P_F_J_001.h5
 
       DynamicAncillaryFilesGroup:
         AncillaryFileMap:
@@ -51,23 +51,24 @@ RunConfig:
         # REQUIRED: list of paths to GSLC files.
         #   Type: array.
         gslc_file_list:
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_004_151_A_011_4005_DHDH_A_20251108T155041_20251108T155058_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_005_151_A_011_4005_DHDH_A_20251120T155041_20251120T155058_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_006_151_A_011_4005_DHDH_A_20251202T155042_20251202T155059_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_008_151_A_011_4005_DHDH_A_20251226T155043_20251226T155100_X05009_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_009_151_A_011_4005_DHDH_A_20260107T155044_20260107T155100_X05010_N_P_J_001.h5
-          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_010_151_A_011_4005_DHDH_A_20260119T155044_20260119T155101_X05010_N_P_J_001.h5
-        # REQUIRED: Frame ID of the bursts contained in `gslc_file_list`.
-        #   Type: integer.
-        frame_id: 26410
+          - /home/mamba/input_dir/gslc/compressed_20260312_20251230_20260312.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_016_034_A_019_4005_DHDH_A_20260324T130829_20260324T130904_P05036_P_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_013_034_A_019_4005_DHDH_A_20260216T130828_20260216T130903_P05036_P_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_012_034_A_019_4005_DHDH_A_20260204T130828_20260204T130903_P05036_N_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_011_034_A_019_4005_DHDH_A_20260123T130827_20260123T130902_P05036_P_F_J_001.h5
+          - /home/mamba/input_dir/gslc/NISAR_L2_PR_GSLC_010_034_A_019_4005_DHDH_A_20260111T130827_20260111T130902_P05036_P_F_J_001.h5
+        # REQUIRED: Frame ID of the gslcs contained in `gslc_file_list`.
+        #   Type: integer | null.
+        frame_id: 5826
         # REQUIRED: Frequency in which gslcs are acquired.
         #   Type: string.
         frequency: frequencyA
         # REQUIRED: Polarization of the gslcs contained in `gslc_file_list`.
         #   Type: string.
         polarization: HH
-        # (For FORWARD mode) last processed date for the frame. If provided, the SAS will only
-        #   output products whose secondary datetime is *after* `last_processed`.
+        # (For FORWARD/'Catch up' HISTORICAL processing mode) last processed date for the frame. If
+        #   provided, the SAS will only output products whose secondary datetime is *after*
+        #   `last_processed`. Otherwise, the SAS will output all products.
         #   Type: string | null.
         last_processed:
         # When the input does not match OPERA-burst naming (e.g. NISAR), split each input frame into
@@ -83,22 +84,20 @@ RunConfig:
         # REQUIRED: Path to file containing SAS algorithm parameters.
         #   Type: string.
         algorithm_parameters_file: /home/mamba/runconfig/opera_pge_disp_ni_r4_calval_algorithm_parameters_forward.yaml
-        # REQUIRED: Path to file containing SAS algorithm parameters for ionosphere from FreqA/B.
-        #   Type: string.
+        # Path to file containing SAS algorithm parameters for ionosphere from FreqA/B.
+        #   Type: string | null.
         ionosphere_algorithm_parameters_file: /home/mamba/runconfig/opera_pge_disp_ni_r4_calval_algorithm_parameters_ionosphere_forward.yaml
-        # Paths to the GSLC static_layer files (1 per burst) with line-of-sight unit vectors. If
-        #   none provided, corrections using GSLC static_layer are skipped.
-        #   Type: array.
+        # Optional Byte mask file used to ignore low correlation/bad data (e.g water mask).
+        #   Convention is 0 for no data/invalid, and 1 for good data. Dtype must be uint8.
+        #   Type: string | null.
         mask_file: /home/mamba/input_dir/dynamic_ancillary_files/water_mask.vrt
         # Path to the DEM file covering full frame. If none provided, corrections using DEM are
         #   skipped.
         #   Type: string | null.
         dem_file: /home/mamba/input_dir/dynamic_ancillary_files/dem.vrt
-        # List of paths to gunw files for ionosphere correction. They are interferograms and need
-        #   to cover the date range in GSLC data list. If none
-        #   provided, ionosphere corrections are skipped.
-        #   Type: array | null.
-        gunw_files:
+        # REQUIRED: List of paths to GUNW files for ionosphere, SET and static geometry layers.
+        #   Type: array.
+        gunw_files: [ ]
         # List of paths to troposphere weather model files (1 per date). If none provided,
         #   troposphere corrections are skipped.
         #   Type: array | null.
@@ -117,6 +116,7 @@ RunConfig:
       primary_executable:
         # Product type of the PGE.
         #   Type: string.
+        #   Options: ['DISP_NISAR_FORWARD', 'DISP_NISAR_HISTORICAL', 'DISP_NISAR_STATIC'].
         product_type: DISP_NISAR_FORWARD
       product_path_group:
         # REQUIRED: Directory where PGE will place results.
@@ -144,7 +144,8 @@ RunConfig:
         #   Type: integer.
         threads_per_worker: 2
         # If processing separate spatial bursts, number of bursts to run in parallel for wrapped-
-        #   phase-estimation.
+        #   phase-estimation. For large, single-swath SLC stacks (e.g. UAVSAR, NISAR), this sets the
+        #   number of chunks processed in parallel during phase linking.
         #   Type: integer.
         n_parallel_bursts: 6
         # Size (rows, columns) of blocks of data to load at a time.
@@ -155,3 +156,10 @@ RunConfig:
       # Path to the output log file in addition to logging to stderr.
       #   Type: string | null.
       log_file: /home/mamba/output_dir/log_sas_forward_optionB.log
+      # Run the numbered input-validation prechecks (error codes 1000-2001) on the input GSLC list
+      #   before processing. Leave this on: they turn a malformed input list into a clear, coded
+      #   failure in seconds, where the same input would otherwise fail deep inside dolphin, or
+      #   not at all. Set false only to force a run whose inputs a precheck rejects. The
+      #   duplicate-date check is always run regardless.
+      #   Type: boolean.
+      run_input_prechecks: true
