@@ -103,7 +103,7 @@ RunConfig:
         dem_file: /home/mamba/input_dir/dynamic_ancillary_files/dem.vrt
         # REQUIRED: List of paths to GUNW files for ionosphere, SET and static geometry layers.
         #   Type: array.
-        gunw_files: [ ]
+        gunw_files:
         # List of paths to troposphere weather model files (1 per date). If none provided,
         #   troposphere corrections are skipped.
         #   Type: array | null.
