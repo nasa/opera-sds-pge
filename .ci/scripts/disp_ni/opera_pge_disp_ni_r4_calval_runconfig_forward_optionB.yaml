@@ -38,6 +38,7 @@ RunConfig:
           - '-rv'
           - '/home/mamba/expected_output_dir/'
           - '/home/mamba/output_dir/'
+          - '#'
         ErrorCodeBase: 900000
         SchemaPath: /home/mamba/opera/pge/disp_ni/schema/disp_ni_sas_schema.yaml
         AlgorithmParametersSchemaPath: /home/mamba/opera/pge/disp_ni/schema/algorithm_parameters_disp_ni_schema.yaml
@@ -51,7 +52,7 @@ RunConfig:
 
       DebugLevelGroup:
         DebugSwitch: False
-        ExecuteViaShell: False
+        ExecuteViaShell: True
     SAS:
       input_file_group:
         # REQUIRED: list of paths to GSLC files.
