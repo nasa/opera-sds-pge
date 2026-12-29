@@ -1,3 +1,59 @@
+ionosphere_options:
+    # Dual-band estimator. main_side runs the split-spectrum workflow on separately unwrapped bands;
+    # main_diff unwraps A and A*conj(B)
+    method: enum('main_side', 'main_diff', required=False)
+    # How GSLC masks are reduced to the IFG grids
+    mask_reduction: enum('all_valid', 'nearest', required=False)
+    # How GSLC masks are reduced to the IFG grids
+    correlation_threshold: num(min=0, max=1, required=False)
+    # Smallest correlation of  num()a donor pixel
+    similarity_threshold: num(min=0, max=1, required=False)
+    # Smallest phase similarity of a donor pixel
+    min_valid_fraction: num(min=0, max=1, required=False)
+    # Valid area fraction needed to resample A onto the B grid
+    min_phasor_magnitude: num(min=0, max=1, required=False)
+    # Smallest mean phasor magnitude when resampling A onto the B grid
+    block_size: int(min=16, max=2048, required=False)
+    # Memory limit for reducing one GSLC mask, in MB
+    mask_work_mb: int(min=16, required=False)
+    # Gaussian width in meters, used if filtering.sigma_m is None
+    smooth_sigma_m: num(min=0, required=False)
+    # Column erosion in pixels, used if filtering.donor_erosion_px is None
+    mask_erosion_px: int(min=0, required=False)
+    # Algorithm-file controls for filtering unwrapped ionospheric phase.
+    #
+    # Axis pairs are (row, column). Widths are Gaussian standard deviations
+    # in meters; kernel sizes, when supplied, are full odd lengths in pixels.
+    filtering:
+        # Filter applied to the ionospheric phase
+        method: enum('guided', 'smooth_iono', required=False)
+        # Gaussian standard deviations (row, column) in meters. If None, uses smooth_sigma_m
+        sigma_m: any(list(num(), min=2, max=2), null(), required=False)
+        # Full odd kernel lengths (row, column) in pixels. If None, derived from sigma_m and truncate
+        kernel_size_px: any(list(int(), min=2, max=2), null(), required=False)
+        # Kernel half-width, in standard deviations
+        truncate: num(min=0, required=False)
+        # How gaps in the guide are filled before filtering
+        filling_method: enum('nearest', 'linear', required=False)
+        # Filter used to build the guide image
+        guide_filter_method: enum('median_gaussian', 'gaussian', 'none', required=False)
+        # Median window of the guide, in pixels. Must be odd
+        guide_median_size: int(min=1, required=False)
+        # Reject samples this many robust deviations from the guide. If None, disables rejection
+        outlier_threshold: num(min=0, required=False)
+        # Lower limit on the robust deviation, in radians
+        outlier_min_scale_rad: num(min=0, required=False)
+        # Extra exclusion radii (row, column) around invalid donors, in pixels. If None, uses
+        # (0, mask_erosion_px)
+        donor_erosion_px: any(list(int(), min=2, max=2), null(), required=False)
+        # Set pixels outside the donors back to NaN after filtering
+        restore_mask: bool(required=False)
+    # Effective looks for the correlation proxy; validate for the chosen PL settings
+    nlooks: num(min=0, required=False)
+    # Reuse completed stages in the output folder
+    resume: bool(required=False)
+    # Keep prepared rasters and unwrapper scratch files
+    keep_intermediates: bool(required=False)
 ps_options:
     # Amplitude dispersion threshold to consider a pixel a PS.
     amp_dispersion_threshold: num(min=0)
@@ -8,8 +64,9 @@ phase_linking:
     # If there are more ministacks than this, the earliest CCSLCs will be left
     # out of the later stacks.
     max_num_compressed: int(min=1)
-    # Index of input SLC to use for making phase linked interferograms after EVD/EMI.
-    output_reference_idx: int(required=False)
+    # Index of the SLC to use as interferogram reference after phase linking. If not set,
+    # uses the CompressedSlcPlan default
+    output_reference_idx: any(int(), null(), required=False)
     half_window:
         # Half window size (in pixels) for x direction.
         x: int(min=1)
@@ -22,7 +79,7 @@ phase_linking:
     # Snap correlation values in the coherence matrix below this value to 0.
     zero_correlation_threshold: num(min=0.0, max=1.0)
     # Method for finding SHPs during phase linking.
-    shp_method: enum('glrt', 'ks', 'rect')
+    shp_method: enum('glrt', 'ks', 'rect', 'gaussian')
     # Significance level (probability of false alarm) for SHP tests. Lower numbers include more
     # pixels within the multilook window during covariance estimation.
     shp_alpha: num(min=0.0, max=1.0)
@@ -51,6 +108,10 @@ interferogram_network:
     max_temporal_baseline: any(int(min=0), null())
     # For manual-index network: List of (ref_idx, sec_idx) defining the interferograms to form.
     indexes: any(list(list(int(), min=2, max=2)), null())
+    # Manual-index networks with compressed SLCs: at every run, add one interferogram from the compressed SLC's
+    # reference epoch to the earliest in-window date after it, so the epoch is a node of the unwrapped network and
+    # outputs can stay referenced to it.
+    compressed_reference_anchor: bool(required=False)
 unwrap_options:
     # Whether to run the unwrapping step after wrapped phase estimation.
     run_unwrap: bool()
@@ -60,7 +121,10 @@ unwrap_options:
     run_interpolation: bool()
     # Phase unwrapping method.
     unwrap_method: enum('snaphu', 'icu', 'phass', 'spurt', 'whirlwind')
-    # Number of interferograms to unwrap in parallel.
+    # Number of interferograms to unwrap in parallel. ``-1`` (default) auto-selects based on the unwrap method:
+    # ``1`` for snaphu/spurt (which already parallelise internally — snaphu over tiles, spurt over solver workers),
+    # and ``max(1, cpu_count // 4)`` for whirlwind (its MCF Amdahl-saturates around 4 threads per IG, so concurrency
+    # gives a ~2x wall-clock speedup at no per-IG cost).
     n_parallel_jobs: int(min=-1)
     # Set wrapped phase/correlation to 0 where mask is 0 before unwrapping. .
     zero_where_masked: bool()
@@ -69,17 +133,17 @@ unwrap_options:
         alpha: num(min=0.0, max=1.0)
         # (for interpolation) Maximum radius to find scatterers.
         max_radius: int(min=0)
-        # Threshold on the correlation raster to use for interpolation. Pixels with less than this
-        #   value are replaced by a weighted combination of neighboring pixels.
+        # Threshold on the sliding-window correlation to use for masking+interpolation. Pixels with
+        # less than this value are replaced by a weighted combination of neighboring pixels.
         interpolation_cor_threshold: num(min=0.0, max=1.0)
-        # Threshold on the correlation raster to use for interpolation. Pixels with less than this
-        #   value are replaced by a weighted combination of neighboring pixels.
+        # Threshold on the phase similarity to use for masking+interpolation. Pixels with less than
+        # this value are replaced by a weighted combination of neighboring pixels.
         interpolation_similarity_threshold: num(min=0.0, max=1.0)
-        # (for interpolation) Set the pixels where we have masked + interpolated"
-        # data to have 0 correlation for the unwrapper. If False, the interpolated"
-        # pixels keep their old correlation. If True, the behavior can be unwrapper"
-        # dependent (the unwrapper may choose to skip over these pixels when"
-        # solving)."
+        # (for interpolation) Set the pixels where we have masked + interpolated
+        # data to have 0 correlation for the unwrapper. If False, the interpolated
+        # pixels keep their old correlation. If True, the behavior can be unwrapper
+        # dependent (the unwrapper may choose to skip over these pixels when
+        # solving).
         zero_correlation_where_interpolating: bool(required=False)
     snaphu_options:
         # Number of tiles to split the inputs into using SNAPHU's internal tiling.
@@ -163,33 +227,58 @@ unwrap_options:
         #  ``WHIRLWIND_NUM_THREADS`` / ``RAYON_NUM_THREADS`` is set externally (e.g. via SLURM/``taskset``), falling
         #  back to all CPUs. The pool is *shared* across the ``n_parallel_jobs`` concurrent unwraps, so the effective
         #  per-IG share is ``num_threads / n_parallel_jobs``.
-        num_threads: any(int(min=1), null())
+        num_threads: any(int(min=1), null(), required=False)
         # Enable the spiral PS interpolation pre-pass: every valid pixel with coherence below ``interp_cutoff`` is
         #  filled from nearby high-coherence pixels before unwrapping.
-        interpolate: bool()
+        interpolate: bool(required=False)
         # Coherence below which a valid pixel is interpolated.
-        interp_cutoff: num(min=0.0, max=1.0)
+        interp_cutoff: num(min=0.0, max=1.0, required=False)
         # Nearest high-coherence pixels averaged per interpolated pixel.
-        interp_num_neighbors: int(min=1)
+        interp_num_neighbors: int(min=1, required=False)
         # Maximum search radius (pixels) for the spiral neighbor search.
-        interp_max_radius: int(min=1)
+        interp_max_radius: int(min=1, required=False)
         # Minimum search radius (pixels); closer neighbors are skipped.
-        interp_min_radius: int(min=0)
+        interp_min_radius: int(min=0, required=False)
         # Gaussian distance-weighting falloff for the neighbor average.
-        interp_alpha: num(min=0.0)
+        interp_alpha: num(min=0.0, required=False)
+        # Label pixels below this coherence as background. ``None`` (the default) disables the floor and uses
+        # ``conncomp_reliability``; ``'auto'`` uses ww's looks-aware floor; a float in [0, 1] sets it explicitly.
+        conncomp_min_coherence: any(num(), enum('auto'), null(), required=False)
+        # Conservativeness of the component grow, in inverse-variance (``1 / sigma2``) units: an edge becomes
+        # a component boundary when a one-cycle ambiguity flip across it costs no more than this. The default
+        # 0.5 is about a coherence-0.1 floor, dropping decorrelated water and near-noise while keeping real
+        # low-coherence land. 0 labels nearly every unwrapped pixel. Used only when
+        # ``conncomp_min_coherence`` is ``None``.
+        conncomp_reliability: num(min=0, required=False)
         # Connected-component boundary threshold in raw cost units. Larger makes more boundaries and smaller, safer
         #  components.
-        cost_threshold: int(min=0)
+        cost_threshold: int(min=0, required=False)
         # Set ``cost_threshold`` from a Gaussian-equivalent noise level (~3.5 reproduces the default 50). Higher is
         #  stricter (more boundaries). Takes precedence over ``cost_threshold`` and ``conncomp_cycle_prob``.
-        conncomp_sigma: any(num(min=0.0), null())
+        conncomp_sigma: any(num(min=0.0), null(), required=False)
         # Set ``cost_threshold`` from a target per-edge one-cycle-correction probability (~2.4e-4 matches the default).
         #  Lower is stricter. Overridden by ``conncomp_sigma`` if both are set.
-        conncomp_cycle_prob: any(num(min=0.0, max=1.0), null())
+        conncomp_cycle_prob: any(num(min=0.0, max=1.0), null(), required=False)
         # Discard connected components smaller than this many pixels.
-        min_size_px: int(min=1)
+        min_size_px: int(min=1, required=False)
         # Maximum number of connected components to keep (largest first).
-        max_ncomps: int(min=1)
+        max_ncomps: int(min=1, required=False)
+        # Bridge disjoint connected components across low-coherence gaps so they share a consistent integer cycle.
+        # Disable to keep components fully independent.
+        bridge: bool(required=False)
+        # Draw phase paths across bounded runs of invalid pixels before unwrapping, then drop those synthetic
+        # pixels from both outputs. The paths let the solver pick a relative 2pi level between regions that would
+        # otherwise be solved independently, which is what levels the NISAR sub-swaths. Unlike ``interpolate``,
+        # it extrapolates the phase slope on each side of a gap, so a winding estimate survives the crossing.
+        connect_gaps: bool(required=False)
+        # Widest run of invalid pixels, in pixels, that ``connect_gaps`` will cross. This is a geometric width
+        # limit only; it does not distinguish why the pixels are invalid.
+        connect_gaps_max_px: int(min=1, required=False)
+        # Goldstein filter strength for ww's internal pre-filter. 0 disables it. Ignored when
+        # ``UnwrapOptions.run_goldstein`` is set (that path supplies alpha from ``preprocess_options.alpha``).
+        goldstein_alpha: num(min=0, required=False)
+        # FFT patch size for ww's internal Goldstein filter.
+        goldstein_psize: int(min=1, required=False)
 timeseries_options:
     # Whether to run the inversion step after unwrapping, if more than a single-reference
     # network is used.
@@ -209,26 +298,26 @@ timeseries_options:
     block_shape: list(int(), min=2, max=2)
     # Number of parallel blocks to process at once.
     num_parallel_blocks: int()
-    # If providing a mask file, whether to apply the mask to the timeseries. If"
-    # True, the time series rasters will zero out pixels labeled as 0 in the"
-    # mask file."
+    # If providing a mask file, whether to apply the mask to the timeseries. If
+    # True, the time series rasters will zero out pixels labeled as 0 in the
+    # mask file.
     apply_mask_to_timeseries: bool(required=False)
 output_options:
     # Alternative to specifying output resolution: Specify the (x, y) strides (decimation
     # factor) to perform while processing input. For example, strides of [4, 2] would turn an
     # input resolution of [5, 10] into an output resolution of [20, 20].
     strides: include('x_y_object')
-    # EPSG code of desired output products (for geocoded SLCs only)."
-    # If None, uses the most common projection of the input data."
+    # EPSG code of desired output products (for geocoded SLCs only).
+    # If None, uses the most common projection of the input data.
     epsg: any(int(), null(), required=False)
     # Area of interest: (left, bottom, right, top) longitude/latitude e.g.
     # `bbox=(-150.2,65.0,-150.1,65.5)`.
     bounds: any(list(num(), min=4, max=4), null())
+    # EPSG code for the `bounds`, if specified.
+    bounds_epsg: int(required=False)
     # Area of interest as a simple Polygon in well-known-text (WKT) format.
     #  Can pass a string, or a `.wkt` filename containing the Polygon text.
     bounds_wkt: any(str(), null())
-    # EPSG code for the `bounds`, if specified.
-    bounds_epsg: int(required=False)
     # Options for `create_dataset` with h5py.
     hdf5_creation_options:
         chunks: list(int())
@@ -244,7 +333,7 @@ output_options:
     # List of overview levels to create (if add_overviews=True).
     overview_levels: list(int(), required=False)
     # Specify an extra reference datetime in UTC. Adding this lets you
-    # to create and unwrap two single reference networks; the later resets at
+    # create and unwrap two single reference networks; the later resets at
     # the given date (e.g. for a large earthquake event). If passing strings,
     # formats accepted are YYYY-MM-DD[T]HH:MM[:SS[.ffffff]][Z or [±]HH[:]MM],
     # or YYYY-MM-DD
@@ -252,11 +341,10 @@ output_options:
 
 # Name of the subdataset to use in the input NetCDF files.
 subdataset: str(required=False)
-# Spatial wavelength cutoff (in meters) for the spatial filter. Used to
-# create the short wavelength displacement layer
-spatial_wavelength_cutoff: num()
-# `vmin, vmax` matplotlib arguments (in meters) passed to browse image creator.
-browse_image_vmin_vmax: list(num(), min=2, max=2)
+# Forward mode only. True: re-reference the product to the second-to-last date (single-step increment). False:
+# keep the compressed SLC epoch as the reference, as historical does, and add one interferogram from that
+# epoch at every run so it is a node of the unwrapped network.
+forward_redo_reference: bool(required=False)
 # When creating `recommended_mask`, pixels with temporal coherence below this threshold and with similarity below
 # `recommended_similarity_threshold` are masked.
 recommended_temporal_coherence_threshold: num()
@@ -265,8 +353,17 @@ recommended_temporal_coherence_threshold: num()
 recommended_similarity_threshold: num()
 # When creating `recommended_mask`, use the `connected_component_label` layer to hide pixels whose label == 0.
 recommended_use_conncomp: bool()
+# Spatial wavelength cutoff (in meters) for the spatial filter. Used to
+# create the short wavelength displacement layer
+spatial_wavelength_cutoff: num()
+# `vmin, vmax` matplotlib arguments (in meters) passed to browse image creator.
+browse_image_vmin_vmax: list(num(), min=2, max=2)
 # Number of output products to create in parallel.
 num_parallel_products: int(min=1)
+# Whether to use the QFSP mask (`inputDataExceptionMask` in each GSLC, where 0 marks an invalid pixel). If true,
+# the layer is kept when staging remote GSLCs, combined over all inputs and intersected with the GSLC and water
+# masks for processing, and stored in the compressed SLCs. If false, it is ignored everywhere.
+use_qfsp_mask: bool(required=False)
 # When running forward mode, size of the interferogram network for form with the latest date.
 # Valid choices are 3 (default) and 4
 forward_mode_network_size: int(min=3, max=4, required=False)

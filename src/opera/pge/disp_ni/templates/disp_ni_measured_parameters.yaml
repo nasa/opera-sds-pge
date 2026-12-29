@@ -1,3 +1,4 @@
+#####  STATIC ATTRIBUTES  #####
 static/Project:
   attribute_data_type: string
   attribute_type: processingInformation
@@ -23,6 +24,8 @@ static/ProcessingDateTime:
   attribute_type: processingInformation
   description: DISP-NI product processing datetime.
   display_name: ProcessingDateTime
+
+#####  IDENTIFICATION GROUP  #####
 identification/frame_id:
   attribute_data_type: string
   attribute_type: processingInformation
@@ -140,42 +143,36 @@ identification/product_bounding_box:
   attribute_type: contentInformation
   description: Opposite corners of the product file in the UTM coordinates as (west, south, east, north)
   display_name: ProductBoundingBox
-
-# TODO: The following commented out params (and others in this file) are for expected metadata fields (defined in the
-#  spec) but not currently provided by the latest SAS delivery.
-
-#identification/instrument_name:
-#  attribute_data_type: string
-#  attribute_type: instrumentInformation
-#  description: Instrument name
-#  display_name: InstrumentName
-#  optional: true  # Non-guarenteed copy from GLSC
-#identification/look_direction:
-#  attribute_data_type: string
-#  attribute_type: processingInformation
-#  description: Look direction can be left or right
-#  display_name: LookDirection
-#  optional: true  # Non-guarenteed copy from GLSC
-#identification/track_number:
-#  attribute_data_type: int
-#  attribute_type: processingInformation
-#  description: Track number
-#  display_name: TrackNumber
-#  optional: true  # Non-guarenteed copy from GLSC
-#identification/orbit_pass_direction:
-#  attribute_data_type: string
-#  attribute_type: processingInformation
-#  description: Orbit direction can be ascending or descending
-#  display_name: OrbitPassDirection
-#  optional: true  # Non-guarenteed copy from GLSC
-#identification/relative_orbit_number:
-#  attribute_data_type: int
-#  attribute_type: instrumentInformation
-#  description: Relative orbit number
-#  display_name: RelativeeOrbitNumber
-#  optional: true  # Non-guarenteed copy from GLSC
-
-
+identification/instrument_name:
+  attribute_data_type: string
+  attribute_type: instrumentInformation
+  description: Instrument name
+  display_name: InstrumentName
+  optional: true  # Non-guarenteed copy from GLSC
+identification/look_direction:
+  attribute_data_type: string
+  attribute_type: processingInformation
+  description: Look direction can be left or right
+  display_name: LookDirection
+  optional: true  # Non-guarenteed copy from GLSC
+identification/track_number:
+  attribute_data_type: int
+  attribute_type: processingInformation
+  description: Track number
+  display_name: TrackNumber
+  optional: true  # Non-guarenteed copy from GLSC
+identification/orbit_pass_direction:
+  attribute_data_type: string
+  attribute_type: processingInformation
+  description: Orbit direction can be ascending or descending
+  display_name: OrbitPassDirection
+  optional: true  # Non-guarenteed copy from GLSC
+identification/relative_orbit_number:
+  attribute_data_type: int
+  attribute_type: instrumentInformation
+  description: Relative orbit number
+  display_name: RelativeeOrbitNumber
+  optional: true  # Non-guarenteed copy from GLSC
 identification/static_layers_data_access:
   attribute_data_type: string
   attribute_type: processingInformation
@@ -299,13 +296,13 @@ identification/source_data_secondary_orbit_type:
   description: Type of orbit (precise, restituted) used during input data processing for the secondary acquisition
   display_name: SourceDataSecondaryOrbitType
 
-#####
-#metadata/product_landing_page_doi:
-#  attribute_data_type: string
-#  attribute_type: contentInformation
-#  description: DOI for landing page containing DISP-NI product information
-#  display_name: ProductLandingPageDoi
-#  escape_html: true
+#####  METADATA GROUP  #####
+metadata/product_landing_page_doi:
+  attribute_data_type: string
+  attribute_type: contentInformation
+  description: DOI for landing page containing DISP-NI product information
+  display_name: ProductLandingPageDOI
+  escape_html: true
 metadata/disp_nisar_software_version:
   attribute_data_type: string
   attribute_type: processingInformation
@@ -316,13 +313,17 @@ metadata/dolphin_software_version:
   attribute_type: processingInformation
   description: Version of the Dolphin software used to generate the product
   display_name: DolphinSoftwareVersion
-
-# TODO: This should eventually change to DOI from Doc ID
 metadata/algorithm_theoretical_basis_document_id:
   attribute_data_type: string
   attribute_type: processingInformation
   description: Document ID for Algorithm Theoretical Basis Document (ATBD)
   display_name: AlgorithmTheoreticalBasisDocumentID
+  escape_html: true
+metadata/algorithm_theoretical_basis_document_doi:
+  attribute_data_type: string
+  attribute_type: processingInformation
+  description: DOI for Algorithm Theoretical Basis Document (ATBD)
+  display_name: AlgorithmTheoreticalBasisDocumentDOI
   escape_html: true
 metadata/ceos_product_measurement_projection:
   attribute_data_type: string
@@ -469,15 +470,25 @@ metadata/product_pixel_coordinate_convention:
   attribute_type: contentInformation
   description: x/y coordinate convention referring to pixel center or corner.
   display_name: ProductPixelCoordinateConvention
-#metadata/source_data_software_ISCE3_version:
-#  attribute_data_type: string
-#  attribute_type: processingInformation
-#  description: ISCE3 version used for processing
-#  display_name: SourceDataSoftwareISCE3Version
-#  optional: true  # Non-guarenteed copy from CLSC
-#metadata/source_data_software_nisar_reader_version:
-#  attribute_data_type: string
-#  attribute_type: processingInformation
-#  description: NISAR reader version used for processing
-#  display_name: SourceDataSoftwareNISARReaderVersion
-#  optional: true  # Non-guarenteed copy from CLSC
+metadata/source_data_software_ISCE3_version:
+  attribute_data_type: string
+  attribute_type: processingInformation
+  description: ISCE3 version used for processing
+  display_name: SourceDataSoftwareISCE3Version
+  optional: true  # Non-guarenteed copy from CLSC
+metadata/source_data_software_nisar_reader_version:
+  attribute_data_type: string
+  attribute_type: processingInformation
+  description: NISAR reader version used for processing
+  display_name: SourceDataSoftwareNISARReaderVersion
+  optional: true  # Non-guarenteed copy from CLSC
+metadata/qfsp_mask_applied:
+  attribute_data_type: string
+  attribute_type: processingInformation
+  description: "Whether the QFSP mask (`inputDataExceptionMask` of the input GSLCs) was applied during processing. 1 = applied, 0 = not applied."
+  display_name: QFSPMaskApplied
+metadata/ionosphere_correction_source:
+  attribute_data_type: string
+  attribute_type: processingInformation
+  description: "Source of the ionosphere correction. 'GUNW': ionosphere phase screen read from the input GUNW files. 'frequencyA_frequencyB_split_spectrum': estimated from the frequencyA and frequencyB GSLCs."
+  display_name: IonosphereCorrectionSource

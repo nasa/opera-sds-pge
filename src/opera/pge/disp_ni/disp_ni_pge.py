@@ -135,7 +135,12 @@ class DispNIPostProcessorMixin(DispS1PostProcessorMixin):
             mode = gunw_fields[self.GUNW_MODE_IDX]
             pol = gunw_fields[self.GUNW_POL_IDX]
         else:
-            gslc_fields = basename(self.runconfig.sas_config['input_file_group']['gslc_file_list'][0]).split('_')
+            # Isolate the GSLCs as CGSLCs can appear in this list too
+            gslc_inputs = [
+                basename(p) for p in self.runconfig.sas_config['input_file_group']['gslc_file_list']
+                if basename(p).startswith('NISAR_') and '_GSLC_' in basename(p)
+            ]
+            gslc_fields = gslc_inputs[0].split('_')
             mode = gslc_fields[self.GSLC_MODE_IDX]
             pol = gslc_fields[self.GSLC_POL_IDX][:2]
 
@@ -231,7 +236,12 @@ class DispNIPostProcessorMixin(DispS1PostProcessorMixin):
             mode = gunw_fields[self.GUNW_MODE_IDX]
             pol = gunw_fields[self.GUNW_POL_IDX]
         else:
-            gslc_fields = basename(self.runconfig.sas_config['input_file_group']['gslc_file_list'][0]).split('_')
+            # Isolate the GSLCs as CGSLCs can appear in this list too
+            gslc_inputs = [
+                basename(p) for p in self.runconfig.sas_config['input_file_group']['gslc_file_list']
+                if basename(p).startswith('NISAR_') and '_GSLC_' in basename(p)
+            ]
+            gslc_fields = gslc_inputs[0].split('_')
             mode = gslc_fields[self.GSLC_MODE_IDX]
             pol = gslc_fields[self.GSLC_POL_IDX][:2]
 
@@ -290,7 +300,12 @@ class DispNIPostProcessorMixin(DispS1PostProcessorMixin):
             mode = gunw_fields[self.GUNW_MODE_IDX]
             pol = gunw_fields[self.GUNW_POL_IDX]
         else:
-            gslc_fields = basename(self.runconfig.sas_config['input_file_group']['gslc_file_list'][0]).split('_')
+            # Isolate the GSLCs as CGSLCs can appear in this list too
+            gslc_inputs = [
+                basename(p) for p in self.runconfig.sas_config['input_file_group']['gslc_file_list']
+                if basename(p).startswith('NISAR_') and '_GSLC_' in basename(p)
+            ]
+            gslc_fields = gslc_inputs[0].split('_')
             mode = gslc_fields[self.GSLC_MODE_IDX]
             pol = gslc_fields[self.GSLC_POL_IDX][:2]
 
@@ -424,7 +439,7 @@ class DispNIExecutor(DispNIPreProcessorMixin, DispNIPostProcessorMixin, PgeExecu
     LEVEL = "L3"
     """Processing Level for DISP-NI Products"""
 
-    SAS_VERSION = "0.3.1"  # Interface release https://github.com/opera-adt/disp-nisar/releases/tag/v0.3.1
+    SAS_VERSION = "0.4.0"  # Interface release https://github.com/opera-adt/disp-nisar/releases/tag/v0.4.0
     """Version of the SAS wrapped by this PGE, should be updated as needed"""
 
     PGE_VERSION = "6.0.0-rc.1.1"

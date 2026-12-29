@@ -89,7 +89,9 @@ worker_settings:
     threads_per_worker: int(min=1, required=True)
 
     # If processing separate spatial bursts, number of bursts to run in
-    # parallel for wrapped-phase-estimation.
+    # parallel for wrapped-phase-estimation. For large, single-swath SLC
+    # stacks (e.g. UAVSAR, NISAR), this sets the number of chunks
+    # processed in parallel during phase linking."
     n_parallel_bursts: int(min=1, required=True)
 
     # Size (rows, columns) of blocks of data to load at a time.
@@ -97,3 +99,10 @@ worker_settings:
 
 # Path to the output log file in addition to logging to stderr.
 log_file: str(required=False)
+
+# Run the numbered input-validation prechecks (error codes 1000-2001) on the input GSLC list
+# before processing. Leave this on: they turn a malformed input list into a clear, coded failure
+# in seconds, where the same input would otherwise fail deep inside dolphin, or not at all. Set
+# false only to force a run whose inputs a precheck rejects. The duplicate-date check is always
+# run regardless.
+run_input_prechecks: bool(required=False)
