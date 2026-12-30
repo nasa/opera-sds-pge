@@ -442,7 +442,7 @@ class DispNIExecutor(DispNIPreProcessorMixin, DispNIPostProcessorMixin, PgeExecu
     SAS_VERSION = "0.4.0"  # Interface release https://github.com/opera-adt/disp-nisar/releases/tag/v0.4.0
     """Version of the SAS wrapped by this PGE, should be updated as needed"""
 
-    PGE_VERSION = "6.0.0-rc.1.1"
+    PGE_VERSION = "6.0.0-rc.2.0"
     """Version of the PGE (overrides default from base_pge)"""
 
     def __init__(self, pge_name, runconfig_path, **kwargs):
